@@ -1,1 +1,125 @@
-@import "tailwindcss"
+@import "tailwindcss";
+
+:root {
+  font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 8% 5%, #ffe1ec 0, transparent 30%),
+    radial-gradient(ellipse at 92% 30%, #e7e4ff 0, transparent 28%),
+    #fffaf5;
+}
+
+.app-shell.text-slate-800 {
+  color: #503d52;
+}
+
+.app-shell h1 {
+  color: #563b58;
+  letter-spacing: -0.04em;
+}
+
+.app-shell header > p:first-child {
+  color: #a85e83;
+  letter-spacing: 0.12em;
+}
+
+.app-shell section {
+  border: 1px solid #f0d5e0;
+  border-radius: 1.5rem;
+  box-shadow: 0 12px 30px #80546b12;
+}
+
+.app-shell article {
+  border-color: #f0d5e0;
+  border-radius: 1.5rem;
+  background: #fffefe;
+  box-shadow: 0 10px 24px #80546b12;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.app-shell article:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 30px #80546b20;
+}
+
+.app-shell input,
+.app-shell select,
+.app-shell textarea {
+  border-color: #e8cbd8;
+  border-radius: 0.9rem;
+  background: #fffefe;
+  color: #503d52;
+}
+
+.app-shell input:focus,
+.app-shell select:focus,
+.app-shell textarea:focus {
+  outline: 3px solid #e8b9cf;
+  outline-offset: 2px;
+}
+
+.app-shell button {
+  border-radius: 9999px;
+  font-weight: 700;
+  transition: transform 140ms ease, background-color 140ms ease;
+}
+
+.app-shell button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.app-shell button.bg-emerald-700 {
+  background-color: #ae6d91;
+}
+
+.app-shell button.bg-emerald-700:hover {
+  background-color: #93577a;
+}
+
+/* Used when the dark theme preference is selected. */
+.app-shell-dark {
+  background: #262033;
+  color: #f7eefa;
+}
+
+.app-shell-dark.text-slate-800,
+.app-shell-dark h1 {
+  color: #f7eefa;
+}
+
+.app-shell-dark section,
+.app-shell-dark article {
+  border-color: #58445f;
+  background: #332a40;
+}
+
+.app-shell-dark input,
+.app-shell-dark select,
+.app-shell-dark textarea {
+  border-color: #68536e;
+  background: #262033;
+  color: #fff8ff;
+}
+
+.app-shell-dark button.border {
+  border-color: #68536e;
+  background: #40334d;
+  color: #fff8ff;
+}
+body:has(.app-shell-dark) {
+  background: #262033;
+}
+
+.app-shell-dark p,
+.app-shell-dark label,
+.app-shell-dark h2,
+.app-shell-dark h3 {
+  color: #f7eefa;
+}

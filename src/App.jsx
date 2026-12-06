@@ -15,11 +15,49 @@ import {
   selectSpent,
   selectTotalBudget,
 } from "./features/budget/budgetSlice";
+import {
+  currencyChanged,
+  selectCurrency,
+  selectTheme,
+  themeChanged,
+} from "./features/preferences/preferencesSlice";
+
+import {
+  bookingCancelled,
+  bookingStepChanged,
+  bookingSubmitted,
+  selectBookingError,
+  selectBookingReference,
+  selectBookingStatus,
+  selectBookingStep,
+  selectTraveller,
+  travellerDetailsSaved,
+} from "./features/booking/bookingSlice";
+import { selectActivities } from "./features/itinerary/itinerarySlice";
 import { useDestinations } from "./api/destinations";
+import { useAuth } from "./context/AuthContext";
+
+const RWF_PER_USD = 1300;
+
+function formatMoney(amount, currency) {
+  const value = currency === "USD" ? amount / RWF_PER_USD : amount;
+
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency,
+    currencyDisplay: "code",
+    maximumFractionDigits: currency === "USD" ? 2 : 0,
+  }).format(value);
+}
 export default function App() {
+  const { user, login, logout } = useAuth();
+  const [travellerName, setTravellerName] = useState("");
+  const [travellerEmail, setTravellerEmail] = useState("");
   const dispatch = useDispatch();
   const [search, setSearch] = useState("");
-  const [type, setType] = useState("All");
+  const [type, setType] = useState(() => {
+    return new URLSearchParams(window.location.search).get("type") || "All";
+  });
 
   const days = ["day-1", "day-2", "day-3"];
 
@@ -38,25 +76,122 @@ export default function App() {
   const remaining = useSelector(selectRemaining);
   const isOverBudget = useSelector(selectIsOverBudget);
 
+  const theme = useSelector(selectTheme);
+  const currency = useSelector(selectCurrency);
+
   const types = ["All", ...new Set(destinations.map((place) => place.type))];
+  const activities = useSelector(selectActivities);
+  const traveller = useSelector(selectTraveller);
+  const bookingStep = useSelector(selectBookingStep);
+  const bookingStatus = useSelector(selectBookingStatus);
+  const bookingError = useSelector(selectBookingError);
+  const bookingReference = useSelector(selectBookingReference);
+
+  const [checkoutName, setCheckoutName] = useState("");
+  const [checkoutEmail, setCheckoutEmail] = useState("");
+
   const visibleDestinations = destinations.filter((place) => {
     const matchesSearch = place.name
       .toLowerCase()
       .includes(search.toLowerCase());
-    return matchesSearch && (type === "All" || place.type === type);
-  });
 
+    return matchesSearch && (type === "All" || type === place.type);
+  });
+  const budgetProgress =
+    total > 0 ? Math.min(100, Math.round((spent / total) * 100)) : 0;
+
+  function handleTypeChange(nextType) {
+    setType(nextType);
+    const params = new URLSearchParams(window.location.search);
+    if (nextType === "All") params.delete("type");
+    else params.set("type", nextType);
+    const query = params.toString();
+    const nextUrl = `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`;
+    window.history.replaceState({}, "", nextUrl);
+  }
   if (isLoading) return <main className="p-8">Loading destinations…</main>;
   if (isError) return <main className="p-8">Error: {error.message}</main>;
 
   return (
-    <main className="mx-auto max-w-6xl p-6 text-slate-800">
+    <main
+      className={`app-shell mx-auto max-w-6xl p-6 text-slate-800 ${
+        theme === "dark" ? "app-shell-dark" : ""
+      }`}
+    >
       <header className="mb-8">
         <p className="font-semibold text-emerald-700">RWANDA EXPLORER</p>
         <h1 className="mt-2 text-4xl font-bold">Plan your Rwanda trip</h1>
         <p className="mt-2 text-slate-600">
           Explore destinations and build your itinerary.
         </p>
+        {user ? (
+          <div className="mt-4 flex items-center gap-3">
+            <p>Signed in as {user.name}</p>
+            <button className="rounded-lg border px-3 py-2" onClick={logout}>
+              Log out
+            </button>
+          </div>
+        ) : (
+          <form
+            className="mt-4 flex flex-wrap items-end gap-3"
+            onSubmit={(event) => {
+              event.preventDefault();
+              login({ name: travellerName, email: travellerEmail });
+            }}
+          >
+            <label>
+              Name
+              <input
+                className="ml-2 rounded-lg border p-2"
+                required
+                value={travellerName}
+                onChange={(event) => setTravellerName(event.target.value)}
+              />
+            </label>
+            <label>
+              Email
+              <input
+                className="ml-2 rounded-lg border p-2"
+                type="email"
+                required
+                value={travellerEmail}
+                onChange={(event) => setTravellerEmail(event.target.value)}
+              />
+            </label>
+            <button className="rounded-lg bg-emerald-700 px-4 py-2 text-white">
+              Log in
+            </button>
+          </form>
+        )}
+        <div className="mt-5 flex flex-wrap items-end gap-3">
+          <label>
+            Theme
+            <select
+              className="ml-2 rounded-lg border p-2"
+              value={theme}
+              onChange={(event) => dispatch(themeChanged(event.target.value))}
+            >
+              <option value="light">Pastel light</option>
+              <option value="dark">Cozy dark</option>
+            </select>
+          </label>
+
+          <label>
+            Currency
+            <select
+              className="ml-2 rounded-lg border p-2"
+              value={currency}
+              onChange={(event) =>
+                dispatch(currencyChanged(event.target.value))
+              }
+            >
+              <option value="RWF">RWF</option>
+              <option value="USD">USD</option>
+            </select>
+          </label>
+
+          <p className="text-sm">Demo rate: 1 USD = 1,300 RWF</p>
+        </div>
       </header>
 
       <section className="mb-8 rounded-2xl bg-emerald-50 p-5">
@@ -73,9 +208,22 @@ export default function App() {
           />
         </label>
         <p className="mt-3">
-          Spent: {spent.toLocaleString()} RWF · Remaining:{" "}
-          {remaining.toLocaleString()} RWF
+          Spent: {formatMoney(spent, currency)} · Remaining:{" "}
+          {formatMoney(remaining, currency)}
         </p>
+        <div
+          className="mt-3 h-3 overflow-hidden rounded-full bg-white/70"
+          role="progressbar"
+          aria-label="Budget used"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={budgetProgress}
+        >
+          <div
+            className="h-full rounded-full bg-emerald-700 transition-all"
+            style={{ width: `${budgetProgress}%` }}
+          />
+        </div>
         {total > 0 && isOverBudget && (
           <p role="alert" className="mt-2 font-semibold text-red-700">
             You are over budget.
@@ -115,7 +263,7 @@ export default function App() {
             {dayActivities.map((activity, index) => (
               <li key={activity.id} className="rounded-xl bg-slate-50 p-4">
                 <h3 className="font-semibold">{activity.title}</h3>
-                <p>{activity.cost.toLocaleString()} RWF</p>
+                <p> {formatMoney(activity.cost, currency)} </p>
 
                 <label className="mt-3 block">
                   Notes for {activity.title}
@@ -200,6 +348,120 @@ export default function App() {
           </ol>
         )}
       </section>
+
+      <section
+        className="my-8 rounded-2xl border p-5"
+        aria-labelledby="checkout-title"
+      >
+        <h2 id="checkout-title" className="text-2xl font-bold">
+          Checkout
+        </h2>
+
+        <p className="mt-2" aria-live="polite">
+          {bookingStatus === "submitting" ? "Submitting your booking…" : ""}
+        </p>
+
+        {bookingStep === "traveller" && (
+          <form
+            className="mt-4 space-y-3"
+            onSubmit={(event) => {
+              event.preventDefault();
+              dispatch(
+                travellerDetailsSaved({
+                  name: checkoutName,
+                  email: checkoutEmail,
+                }),
+              );
+            }}
+          >
+            <label className="block">
+              Traveller name
+              <input
+                className="mt-1 block rounded-lg border p-2"
+                required
+                value={checkoutName}
+                onChange={(event) => setCheckoutName(event.target.value)}
+              />
+            </label>
+
+            <label className="block">
+              Traveller email
+              <input
+                className="mt-1 block rounded-lg border p-2"
+                type="email"
+                required
+                value={checkoutEmail}
+                onChange={(event) => setCheckoutEmail(event.target.value)}
+              />
+            </label>
+
+            {activities.length === 0 && (
+              <p>Add an activity to your itinerary before checking out.</p>
+            )}
+
+            <button
+              className="rounded-lg bg-emerald-700 px-4 py-2 text-white disabled:opacity-50"
+              type="submit"
+              disabled={activities.length === 0}
+            >
+              Review booking
+            </button>
+          </form>
+        )}
+
+        {bookingStep === "review" && (
+          <div className="mt-4">
+            <p>
+              Traveller: {traveller.name} · {traveller.email}
+            </p>
+
+            <ul className="my-3 list-inside list-disc">
+              {activities.map((activity) => (
+                <li key={activity.id}>
+                  {activity.title} — {formatMoney(activity.cost, currency)}
+                </li>
+              ))}
+            </ul>
+
+            <p>Total: {formatMoney(spent, currency)}</p>
+
+            {bookingError && <p role="alert">{bookingError}</p>}
+
+            <div className="mt-4 flex gap-3">
+              <button
+                className="rounded-lg border px-4 py-2"
+                type="button"
+                onClick={() => dispatch(bookingStepChanged("traveller"))}
+              >
+                Back
+              </button>
+
+              <button
+                className="rounded-lg bg-emerald-700 px-4 py-2 text-white disabled:opacity-50"
+                type="button"
+                disabled={bookingStatus === "submitting"}
+                onClick={() => dispatch(bookingSubmitted())}
+              >
+                {bookingStatus === "failed" ? "Try again" : "Confirm booking"}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {bookingStep === "confirmation" && (
+          <div className="mt-4" aria-live="polite">
+            <p className="font-semibold">Your booking is confirmed!</p>
+            <p>Reference: {bookingReference}</p>
+            <button
+              className="mt-3 rounded-lg border px-4 py-2"
+              type="button"
+              onClick={() => dispatch(bookingCancelled())}
+            >
+              Plan another trip
+            </button>
+          </div>
+        )}
+      </section>
       <section>
         <div className="mb-5 flex flex-wrap gap-3">
           <label>
@@ -217,7 +479,7 @@ export default function App() {
             <select
               className="rounded-lg border p-2"
               value={type}
-              onChange={(event) => setType(event.target.value)}
+              onChange={(event) => handleTypeChange(event.target.value)}
             >
               {types.map((item) => (
                 <option key={item}>{item}</option>
@@ -250,7 +512,7 @@ export default function App() {
                       <div>
                         <p className="font-medium">{activity.name}</p>
                         <p className="text-sm text-slate-600">
-                          {activity.cost.toLocaleString()} RWF
+                          {formatMoney(activity.cost, currency)}
                         </p>
                       </div>
                       <button
@@ -267,7 +529,7 @@ export default function App() {
                           )
                         }
                       >
-                        Add to Day 1
+                        Add to {selectedDay.replace("-", " ")}
                       </button>
                     </div>
                   ))}

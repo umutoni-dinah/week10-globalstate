@@ -1,8 +1,18 @@
-import { createSlice, nanoid } from "@reduxjs/toolkit";
+import { createSelector, createSlice, nanoid } from "@reduxjs/toolkit";
 
 const initialState = {
   activities: [],
 };
+export const selectActivities = (state) => state.itinerary.activities;
+
+export const selectActivitiesForDay = createSelector(
+  [selectActivities, (_state, dayId) => dayId],
+  (activities, dayId) =>
+    activities
+      .filter((activity) => activity.dayId === dayId)
+      .slice()
+      .sort((a, b) => a.order - b.order)
+);
 
 const itinerarySlice = createSlice({
   name: "itinerary",

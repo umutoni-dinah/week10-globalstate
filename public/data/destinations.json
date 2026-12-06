@@ -1,0 +1,62 @@
+[
+  {
+    "id": "kigali",
+    "name": "Kigali",
+    "type": "City",
+    "description": "Explore Rwanda’s lively capital and its cultural landmarks.",
+    "activities": [
+      { "id": "memorial", "name": "Kigali Genocide Memorial", "cost": 0 },
+      { "id": "city-tour", "name": "Guided city tour", "cost": 25000 }
+    ]
+  },
+  {
+    "id": "musanze",
+    "name": "Musanze",
+    "type": "Nature",
+    "description": "A gateway to the Virunga mountains and mountain gorillas.",
+    "activities": [
+      { "id": "caves", "name": "Musanze Caves visit", "cost": 15000 },
+      { "id": "volcano-hike", "name": "Volcano day hike", "cost": 80000 }
+    ]
+  },
+  {
+    "id": "rubavu",
+    "name": "Rubavu",
+    "type": "Lake",
+    "description": "Relax by Lake Kivu and enjoy the lakeside scenery.",
+    "activities": [
+      { "id": "kayak", "name": "Lake Kivu kayaking", "cost": 20000 },
+      { "id": "boat", "name": "Lake boat trip", "cost": 30000 }
+    ]
+  },
+  {
+    "id": "nyungwe",
+    "name": "Nyungwe",
+    "type": "Nature",
+    "description": "Walk among ancient rainforest trees and spot wildlife.",
+    "activities": [
+      { "id": "canopy", "name": "Canopy walkway", "cost": 60000 },
+      { "id": "forest-walk", "name": "Guided forest walk", "cost": 25000 }
+    ]
+  },
+  {
+    "id": "akagera",
+    "name": "Akagera",
+    "type": "Wildlife",
+    "description": "Discover Rwanda’s savannah landscapes and wildlife.",
+    "activities": [
+      { "id": "safari", "name": "Park game drive", "cost": 50000 },
+      { "id": "boat-safari", "name": "Lake Ihema boat safari", "cost": 35000 }
+    ]
+  },
+  {
+    "id": "huye",
+    "name": "Huye",
+    "type": "Culture",
+    "description": "Visit museums and learn about Rwanda’s history and culture.",
+    "activities": [
+      { "id": "museum", "name": "Ethnographic Museum visit", "cost": 15000 },
+      { "id": "campus", "name": "Huye cultural walk", "cost": 10000 }
+    ]
+  }
+]

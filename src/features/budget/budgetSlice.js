@@ -1,6 +1,7 @@
 // src/features/budget/budgetSlice.js
 import { createSelector, createSlice } from "@reduxjs/toolkit";
 
+export const selectTotalBudget = (state) => state.budget.total;
 const initialState = {
   total: 0, // Rwanda Francs (RWF)
 };
@@ -18,7 +19,6 @@ const budgetSlice = createSlice({
 export const { budgetAmountSet } = budgetSlice.actions;
 
 // Input selectors
-const selectTotalBudget = (state) => state.budget.total;
 const selectActivities = (state) => state.itinerary.activities;
 
 // Memoized selectors

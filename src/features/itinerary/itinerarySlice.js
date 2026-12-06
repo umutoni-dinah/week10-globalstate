@@ -1,4 +1,6 @@
 import { createSelector, createSlice, nanoid } from "@reduxjs/toolkit";
+import { sessionEnded } from "../../app/sessionActions";
+import { bookingSubmitted } from "../booking/bookingSlice";
 
 const initialState = {
   activities: [],
@@ -11,7 +13,7 @@ export const selectActivitiesForDay = createSelector(
     activities
       .filter((activity) => activity.dayId === dayId)
       .slice()
-      .sort((a, b) => a.order - b.order)
+      .sort((a, b) => a.order - b.order),
 );
 
 const itinerarySlice = createSlice({
@@ -32,10 +34,11 @@ const itinerarySlice = createSlice({
           },
         };
       },
+
       reducer(state, action) {
         const activity = action.payload;
         const dayActivities = state.activities.filter(
-          (item) => item.dayId === activity.dayId
+          (item) => item.dayId === activity.dayId,
         );
 
         state.activities.push({
@@ -47,7 +50,7 @@ const itinerarySlice = createSlice({
 
     activityRemoved(state, action) {
       state.activities = state.activities.filter(
-        (activity) => activity.id !== action.payload
+        (activity) => activity.id !== action.payload,
       );
     },
 
@@ -58,7 +61,7 @@ const itinerarySlice = createSlice({
       if (!activity || activity.dayId === dayId) return;
 
       const destinationDay = state.activities.filter(
-        (item) => item.dayId === dayId
+        (item) => item.dayId === dayId,
       );
 
       activity.dayId = dayId;
@@ -94,8 +97,14 @@ const itinerarySlice = createSlice({
     itineraryCleared() {
       return initialState;
     },
-  },
-});
+  }, // closes reducers
+
+ extraReducers: (builder) => {
+  builder
+    .addCase(sessionEnded, () => initialState)
+    .addCase(bookingSubmitted.fulfilled, () => initialState);
+},
+}); // closes createSlice
 
 export const {
   activityAdded,
@@ -105,5 +114,4 @@ export const {
   activityNoteChanged,
   itineraryCleared,
 } = itinerarySlice.actions;
-
 export default itinerarySlice.reducer;
